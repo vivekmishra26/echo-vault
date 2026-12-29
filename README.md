@@ -26,6 +26,9 @@ You’re a thief with a radio, a few seconds on the clock, and a vault full of d
 
 The entire game lives in `index.html`, including both voices. You can copy that file to another device and leave the rest behind. No install, build step, or internet connection required.
 
+## Play online
+Game Link - https://vivekmishra26.github.io/echo-vault/
+
 ## Your first heist
 
 1. **Stand on the amber plate.** You’re the cyan diamond. When the wire turns green, the gate opens.
