@@ -1170,7 +1170,7 @@
         box-sizing: border-box;
       }
       #game { user-select:none; -webkit-user-select:none; touch-action:none; }
-      #unit, #game.training #unit { width:var(--board, 96vw); position:relative; }
+      #unit, #game.training #unit { flex:none; width:var(--board, 96vw); position:relative; }
       #stick, #mission { display:none }
       #result .glass, #result.passage .glass, #archive, #resetDialog {
         max-height:calc(100dvh - var(--top) - var(--bottom) - 12px);
@@ -1323,6 +1323,66 @@
         #game #lessonCopy {min-height:0;line-height:1.15}
         #game #lesson {margin-top:3px}
         #game #lessonControls button {min-height:34px}
+      }
+      /* Keep the play area clear. The two thumbs own separate control zones. */
+      @media (any-pointer:coarse), (max-width:740px), (max-height:620px) {
+        #game { -webkit-touch-callout:none; touch-action:none; overscroll-behavior:none; }
+        #game button, #stick, #field { touch-action:none; -webkit-tap-highlight-color:transparent; }
+        #game footer button {
+          min-width:0; min-height:44px; border-radius:9px; padding:3px;
+          font:bold clamp(11px,1.6vw,15px) monospace; letter-spacing:0;
+          transition:background .08s, box-shadow .08s;
+        }
+        #stick > * { pointer-events:none; }
+        #game:not(.training) #stick {border-color:#42718b; background:
+          radial-gradient(circle,#14334e 0 32%,#0e1d34 33% 62%,#20516b 63% 64%,#091326 65%);}
+        #thumb { width:44%;box-shadow:0 2px 12px #00f3ff40,inset 0 1px 5px #84faff40; }
+        #game footer [data-key="Space"] {
+          font-size:clamp(16px,2vw,22px);font-weight:900;color:#031526;
+          border-color:#8cffff;background:linear-gradient(155deg,#86fbff,#00e4f5);
+          box-shadow:0 3px 0 #09768d,0 0 18px #08e6ff24;
+        }
+        #game footer [data-key="KeyZ"] {color:#e4bdff;border-color:#7952a0;background:#211733}
+        #game footer button.pressed {box-shadow:inset 0 0 0 2px white;transform:translateY(2px)}
+        #game footer [data-key="KeyR"], #game footer #mute, #game footer [data-key="Escape"] {color:#c2cee7}
+        #game #lessonControls button {min-height:44px}
+        #channel #voice, #channel #fast, #options button, #result #next, #result #retry {min-height:44px}
+      }
+      /* On wider displays put the most frequent actions level with the stick. */
+      @media (orientation:landscape) and (any-pointer:coarse), (orientation:landscape) and (max-height:620px), (orientation:landscape) and (max-width:740px) {
+        #game { --rail:clamp(88px,min(14vw,44dvh),164px); }
+        #game:not(.training) #stick {top:auto;bottom:6%;transform:none;right:calc(100% + 6px)}
+        #game:not(.training) footer {display:contents}
+        #game footer button {
+          position:absolute;width:calc(var(--rail) - 12px);left:calc(100% + 6px);
+          height:clamp(44px,12dvh,56px);min-height:44px;
+        }
+        #game footer [data-key="Escape"], #game footer #mute {left:auto;right:calc(100% + 6px);top:3%}
+        #game footer #mute {top:calc(3% + clamp(44px,12dvh,56px) + 6px)}
+        #game footer [data-key="KeyR"] {top:3%}
+        #game footer [data-key="Space"] {bottom:6%;height:clamp(58px,19dvh,98px)}
+        #game footer [data-key="KeyZ"] {bottom:calc(6% + clamp(58px,19dvh,98px) + 14px)}
+        #game:not(.training) #unit {min-height:min(225px,calc(100dvh - var(--top) - var(--bottom) - 4px))}
+      }
+      /* Tablets and portrait phones have room below the board for both hands. */
+      @media (orientation:portrait) and (any-pointer:coarse), (orientation:portrait) and (max-width:740px),
+             (any-pointer:coarse) and (min-height:600px) and (max-aspect-ratio:3/2) {
+        #game:not(.training) #unit {display:grid; grid-template-columns:40% 60%; align-items:center}
+        #game:not(.training) #unit > :is(header,#field,#mission) {grid-column:1/-1}
+        #game:not(.training) #mission {display:block;min-height:0;padding:12px 6px}
+        #game:not(.training) #stick {
+          position:relative;inset:auto;transform:none;width:min(36vw,174px);margin:0 auto 0 2%;float:none;
+        }
+        #game:not(.training) footer {
+          display:grid;grid-template-columns:1fr 1fr;float:none;position:static;transform:none;
+          width:min(100%,360px);justify-self:end;gap:clamp(5px,1vw,10px);margin:0;
+        }
+        #game footer button {position:static;width:auto;height:clamp(44px,6vh,56px)}
+        #game footer [data-key="Space"] {grid-column:1/-1;height:clamp(54px,8vh,76px)}
+        #game footer [data-key="KeyZ"] {grid-column:2;grid-row:2}
+        #game footer [data-key="KeyR"] {grid-column:1;grid-row:2}
+        #game footer [data-key="Escape"] {grid-column:1;grid-row:3}
+        #game footer #mute {grid-column:2;grid-row:3}
       }
     </style>
   </head>
@@ -3688,7 +3748,8 @@
         pointer = null;
         echoes = [];
         reset();
-        releaseStick();
+        clearTouches();
+        if (touchLayout.matches) waiting = true;
         $('mission').textContent = briefings[i];
         if (fromHome) {
           waiting = true;
@@ -3776,7 +3837,7 @@
           finishDemo();
           return;
         }
-        releaseStick();
+        clearTouches();
         const firstClear = !best[index];
 
         const connects = index + 1 < levels.length && (index + 1) % perChapter !== 0;
@@ -3893,13 +3954,29 @@
         if (code === 'KeyR') rewind('clear');
       }
       $('sound').onclick = () => action('KeyM');
-      document.querySelectorAll('[data-key]').forEach(
-        (btn) =>
-          (btn.onclick = () => {
-            btn.blur();
-            action(btn.dataset.key);
-          }),
-      );
+      // A secondary touch may never generate a click. Fire time-critical actions
+      // on contact, then ignore the synthetic click from that same touch.
+      document.querySelectorAll('footer [data-key]').forEach(btn => {
+        const key = btn.dataset.key;
+        let lastPress = -Infinity;
+        if (key === 'Space' || key === 'KeyZ') {
+          btn.onpointerdown = e => {
+            if (e.pointerType !== 'touch' || mode !== 'play') return;
+            e.preventDefault();
+            btn.setPointerCapture(e.pointerId);
+            lastPress = performance.now();
+            btn.classList.add('pressed');
+            action(key);
+          };
+          btn.onlostpointercapture = () => btn.classList.remove('pressed');
+        }
+        btn.onclick = e => {
+          btn.blur();
+          if (e.detail && (e.pointerType === 'touch' || (!e.pointerType && performance.now()-lastPress < 800))
+              && lastPress !== -Infinity) return;
+          action(key);
+        };
+      });
       addEventListener('pointerdown', unlock);
       addEventListener('keydown', (e) => {
         unlock();
@@ -3950,6 +4027,11 @@
       // Fit the fixed simulation to the space left by controls and display cutouts.
       const touchLayout = matchMedia('(any-pointer:coarse), (max-width:740px), (max-height:620px)');
       const stick = $('stick'), axis = { id:null, x:0, y:0 };
+      let dragId = null;
+      function releaseDrag() {
+        dragId = null;
+        if (!demo) pointer = null;
+      }
       function releaseStick() {
         axis.id = null;
         axis.x = axis.y = 0;
@@ -3975,15 +4057,20 @@
       }
       function steerStick(e) {
         if (e.pointerId !== axis.id) return;
-        const r = stick.getBoundingClientRect(), radius = r.width * .32;
-        const x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
-        const distance = Math.hypot(x,y), scale = Math.max(radius,distance);
-        axis.x = distance < radius * .13 ? 0 : x / scale;
-        axis.y = distance < radius * .13 ? 0 : y / scale;
+        const r = stick.getBoundingClientRect();
+        const radius = r.width * .28;
+        let dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2;
+        // Forgive slight sideways drift, but keep diagonal movement analog.
+        if (Math.abs(dx) < Math.abs(dy) * .20) dx = 0;
+        if (Math.abs(dy) < Math.abs(dx) * .20) dy = 0;
+        const distance = Math.hypot(dx, dy), dead = Math.max(5, radius * .15);
+        const speed = clamp((distance - dead) / (radius - dead), 0, 1);
+        axis.x = speed * dx / (distance || 1);
+        axis.y = speed * dy / (distance || 1);
         $('thumb').style.transform = 'translate(' + axis.x*radius + 'px,' + axis.y*radius + 'px)';
       }
       stick.onpointerdown = e => {
-        if (mode !== 'play' || axis.id !== null) return;
+        if (mode !== 'play' || axis.id !== null || dragId !== null) return;
         if (waiting) { waiting = false; arrival = acc = 0; }
         axis.id = e.pointerId;
         stick.setPointerCapture(axis.id);
@@ -3994,10 +4081,15 @@
       stick.onpointercancel = stick.onpointerup = stick.onlostpointercapture = e => {
         if (e.pointerId === axis.id) releaseStick();
       };
-      addEventListener('blur', releaseStick);
-      addEventListener('resize', () => {
+      function clearTouches() {
         releaseStick();
-        if (!demo) pointer = null;
+        releaseDrag();
+      }
+      addEventListener('blur', clearTouches);
+      document.addEventListener('visibilitychange', () => { if (document.hidden) clearTouches(); });
+      $('game').oncontextmenu = e => e.preventDefault();
+      addEventListener('resize', () => {
+        clearTouches();
         fitBoard();
       });
       function aim(e) {
@@ -4012,13 +4104,17 @@
         pointer = [((e.clientX - r.x) * 960) / r.width, ((e.clientY - r.y) * 540) / r.height];
       }
       $('field').onpointerdown = (e) => {
-        $('field').setPointerCapture(e.pointerId);
+        if (mode !== 'play' || axis.id !== null || dragId !== null) return;
+        dragId = e.pointerId;
+        $('field').setPointerCapture(dragId);
         aim(e);
       };
       $('field').onpointermove = (e) => {
-        if (e.buttons) aim(e);
+        if (e.pointerId === dragId && e.buttons) aim(e);
       };
-      $('field').onlostpointercapture = () => (pointer = null);
+      $('field').onpointerup = $('field').onpointercancel = $('field').onlostpointercapture = e => {
+        if (e.pointerId === dragId) releaseDrag();
+      };
       // Circle contact normal gives tangential sliding, even at convex corners.
       function resolve([x, y, w, h]) {
         let dx = p.x - clamp(p.x, x, x + w),
