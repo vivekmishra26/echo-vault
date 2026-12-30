@@ -2,6 +2,10 @@
 <p align="center"><strong>Break the loop. Steal the impossible. Bring Nyx home.</strong></p>
 
 <p align="center">
+  <a href="https://echo-vault.woodypiano129.chatgpt.site/"><img src="docs/play-now.svg" width="304" alt="PLAY NOW — ECHO VAULT on ChatGPT Sites"></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/vivekmishra26/echo-vault/archive/refs/heads/main.zip"><strong>Download the game ↓</strong></a>
   &nbsp; · &nbsp; <a href="#your-first-heist">How to play</a>
   &nbsp; · &nbsp; <a href="#controls">Controls</a>
@@ -27,7 +31,8 @@ You’re a thief with a radio, a few seconds on the clock, and a vault full of d
 The entire game lives in `index.html`, including both voices. You can copy that file to another device and leave the rest behind. No install, build step, or internet connection required.
 
 ## Play online
-Game Link - https://vivekmishra26.github.io/echo-vault/
+
+[Play ECHO VAULT on ChatGPT Sites](https://echo-vault.woodypiano129.chatgpt.site/) · [GitHub Pages mirror](https://vivekmishra26.github.io/echo-vault/)
 
 ## Your first heist
 
