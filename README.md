@@ -32,7 +32,7 @@ The entire game lives in `index.html`, including both voices. You can copy that 
 
 ## Play online
 
-[Play ECHO VAULT on ChatGPT Sites](https://echo-vault.woodypiano129.chatgpt.site/) · [GitHub Pages mirror](https://vivekmishra26.github.io/echo-vault/)
+[Play ECHO VAULT on ChatGPT Sites](https://echo-vault.woodypiano129.chatgpt.site/) · [GitHub Pages mirror](https://vivekmishra26.github.io/echo-vault/) · [Netlify mirror](https://scintillating-centaur-edca6b.netlify.app/)
 
 ## Your first heist
 
